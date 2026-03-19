@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Gas Monitoring System</title>
+
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<header>
+<h1>Smart Apartment Gas Monitoring</h1>
+<p class="subtitle">Real-time Safety Dashboard</p>
+</header>
+
+<section>
+<h2>Environment</h2>
+<p>Temp: <span id="outsideTemp">--</span> °C</p>
+<p>Weather: <span id="weather">--</span></p>
+</section>
+
+<section class="admin">
+<h2>Admin Controls</h2>
+<button onclick="resetSystem()">Reset</button>
+<button onclick="shutdownGas()">Turn Off Gas</button>
+<button onclick="silenceAlarm()">Silence Alarm</button>
+</section>
+
+<section>
+<h2>Building Layout</h2>
+<div id="dashboard"></div>
+</section>
+
+<section>
+<h2>Risk Overview</h2>
+<canvas id="riskChart"></canvas>
+</section>
+
+<section>
+<h2>Temperature Trend</h2>
+<canvas id="tempChart"></canvas>
+</section>
+
+<section>
+<h2>Room Risk Distribution</h2>
+<div class="pie-container">
+<canvas id="pie101"></canvas>
+<canvas id="pie102"></canvas>
+<canvas id="pie103"></canvas>
+<canvas id="pie104"></canvas>
+</div>
+</section>
+
+<section>
+<h2>System Log</h2>
+<div id="logBox"></div>
+</section>
+
+<div id="alertBox"></div>
+<audio id="alarmSound" src="https://www.soundjay.com/buttons/beep-07.wav"></audio>
+
+<script src="script.js"></script>
+
+</body>
+</html>
