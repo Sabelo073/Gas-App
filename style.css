@@ -1,84 +1,149 @@
-body{
-background:#0f172a;
-color:white;
-font-family:Arial;
-margin:0;
-text-align:center;
+/* ================= BODY & LAYOUT ================= */
+body {
+  background: #0f172a;
+  color: #f1f5f9;
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  text-align: center;
 }
 
-header{
-background:#020617;
-padding:20px;
+header {
+  background: #020617;
+  padding: 25px 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.5);
 }
 
-.subtitle{color:#94a3b8;}
-
-section{margin:30px;}
-
-#dashboard{
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:20px;
-padding:20px;
+.subtitle {
+  color: #94a3b8;
+  margin-top: 5px;
+  font-size: 0.9rem;
 }
 
-.card{
-background:#1e293b;
-padding:15px;
-border-radius:10px;
+.mode-indicator {
+  font-weight: bold;
+  color: #22c55e;
+  margin-top: 5px;
 }
 
-.room{
-border-top:1px solid #334155;
-margin-top:10px;
-padding-top:10px;
+section {
+  margin: 30px auto;
+  max-width: 1200px;
+  padding: 0 15px;
 }
 
-.normal{color:#22c55e;}
-.warning{color:#facc15;}
-.critical{color:#fb923c;}
-.emergency{color:#ef4444;}
-
-canvas{
-max-width:800px;
-height:300px !important;
-margin:auto;
-display:block;
-background:white;
-border-radius:10px;
+/* ================= DASHBOARD GRID ================= */
+#dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 25px;
+  padding: 20px;
 }
 
-.pie-container{
-display:flex;
-flex-wrap:wrap;
-justify-content:center;
-gap:20px;
+/* ================= CARDS ================= */
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 12px;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
 }
 
-.pie-container canvas{
-width:200px !important;
-height:200px !important;
+.card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.6);
 }
 
-#logBox{
-background:#020617;
-height:200px;
-overflow:auto;
-padding:10px;
-text-align:left;
+/* ================= ROOM STATUS ================= */
+.room {
+  border-top: 1px solid #334155;
+  margin-top: 15px;
+  padding-top: 10px;
+  text-align: left;
 }
 
-#alertBox{
-position:fixed;
-top:20px;
-right:20px;
-background:red;
-padding:15px;
-display:none;
+.normal { color: #22c55e; font-weight: bold; }
+.warning { color: #facc15; font-weight: bold; }
+.critical { color: #fb923c; font-weight: bold; }
+.emergency { color: #ef4444; font-weight: bold; }
+.off { color: #94a3b8; }
+
+/* ================= CHARTS ================= */
+canvas {
+  max-width: 800px;
+  height: 300px !important;
+  margin: 20px auto;
+  display: block;
+  background: #f8fafc;
+  border-radius: 12px;
 }
 
-.admin button{
-margin:10px;
-padding:10px;
-cursor:pointer;
+.pie-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+}
+
+.pie-container canvas {
+  width: 220px !important;
+  height: 220px !important;
+}
+
+/* ================= LOG & ALERT ================= */
+#logBox {
+  background: #020617;
+  height: 200px;
+  overflow-y: auto;
+  padding: 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  font-size: 0.95rem;
+}
+
+#alertBox {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #ef4444;
+  color: white;
+  padding: 15px 20px;
+  display: none;
+  border-radius: 10px;
+  font-weight: bold;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5);
+  z-index: 1000;
+}
+
+/* ================= BUTTONS ================= */
+.admin button, .manual-controls button {
+  margin: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  background: #3b82f6;
+  color: white;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.admin button:hover, .manual-controls button:hover {
+  background: #2563eb;
+  transform: translateY(-2px);
+}
+
+.manual-controls {
+  margin-top: 25px;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 600px) {
+  #dashboard {
+    grid-template-columns: 1fr;
+  }
+  .pie-container {
+    flex-direction: column;
+    align-items: center;
+  }
 }
