@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" POST>
   <title>Smart Apartment Gas Monitoring</title>
 
   <link rel="stylesheet" href="style.css">
@@ -43,13 +43,20 @@
     <!-- ================= BUILDING LAYOUT ================= -->
     <section>
       <h2>Building Layout</h2>
-      <div id="dashboard"></div>
-
+      <div id="dashboard">
+        </div>
       <div class="manual-controls">
         <button id="increaseBtn">Increase Pressure & Temp</button>
         <button id="decreaseBtn">Decrease Pressure & Temp</button>
         <button id="manual">Toggle Automation</button>
       </div>
+      </div>
+   <div class="card">
+  <h3>Tenant Issues</h3>
+  <textarea id="issue" rows="5" cols="50" placeholder="Describe the issue..."></textarea><br>
+  <label>Admin Email:</label><br>
+  <input type="email" id="adminEmail" placeholder="e.g sabza@gmail.com" required><br>
+  <button id="send">Send</button>
     </section>
 
     <!-- ================= RISK CHART ================= -->

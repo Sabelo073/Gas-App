@@ -44,6 +44,35 @@ function updateView() {
         modeIndicator.textContent = "⚙️ USER DASHBOARD";
         modeIndicator.style.color = "#22c55e";
         viewToggleBtn.textContent = "Switch to Admin View";
+        ///here///
+        // USER VIEW ENHANCEMENTS
+addLog("👤 User view active");
+
+// Calculate overall building risk
+const allRooms = apartments.flatMap(a => a.rooms).filter(r => r.temp !== null);
+
+if (allRooms.length > 0) {
+    const avgRisk = allRooms.reduce((sum, r) => sum + calculateRisk(r.pressure, r.temp), 0) / allRooms.length;
+
+    let status = "🟢 SAFE";
+    if (avgRisk > 85) status = "🔴 DANGER";
+    else if (avgRisk > 70) status = "🟠 HIGH RISK";
+    else if (avgRisk > 50) status = "🟡 MODERATE";
+
+    modeIndicator.textContent = `👤 USER DASHBOARD MODE INDICATOR| ${status}`;
+}
+
+// Optional: safety tip
+const tips = [
+    "💡 Check gas connections regularly",
+    "💡 Keep windows ventilated",
+    "💡 Report unusual smells immediately"
+];
+
+addLog(tips[Math.floor(Math.random() * tips.length)]);
+
+// Force automation ON for safety
+isAuto = true;
     } else {
         if (adminSection) adminSection.style.display = "block";
         if (manualControls) manualControls.style.display = "flex";
@@ -52,14 +81,7 @@ function updateView() {
         viewToggleBtn.textContent = "Switch to User View";
     }
 }
-
-// Toggle view button
-viewToggleBtn.addEventListener("click", () => {
-    isUser = !isUser;
-    updateView();
-});
-
-// Initial call
+viewToggleBtn.addEventListener("click", () => { isUser = !isUser; updateView(); });
 updateView();
 
 // ================== WEATHER ==================
@@ -105,11 +127,7 @@ function triggerAlarm() {
         showAlert("🚨 GAS EMERGENCY!");
     }
 }
-
-function silenceAlarm() {
-    alarmOn = false;
-    document.getElementById("alarmSound").pause();
-}
+function silenceAlarm() { alarmOn = false; document.getElementById("alarmSound").pause(); }
 
 // ================== SYSTEM CONTROL ==================
 function shutdownGas() {
@@ -117,20 +135,15 @@ function shutdownGas() {
         a.gasOn = false;
         a.rooms.forEach(r => { r.temp = null; r.pressure = null; });
     });
-
     isAuto = false;
     modeIndicator.textContent = "⛔ SYSTEM OFF";
     modeIndicator.style.color = "red";
     increaseBtn.disabled = true;
     decreaseBtn.disabled = true;
-
     addLog("🚫 SYSTEM SHUTDOWN");
     updateSystem();
 }
-
-function resetSystem() {
-    location.reload();
-}
+function resetSystem() { location.reload(); }
 
 // ================== ALERT UI ==================
 function showAlert(msg) {
@@ -148,10 +161,7 @@ function addLog(msg) {
 
 // ================== MODE TOGGLE ==================
 manualBtn.addEventListener("click", () => {
-    if (apartments.every(a => !a.gasOn)) {
-        addLog("⚠️ System is OFF");
-        return;
-    }
+    if (apartments.every(a => !a.gasOn)) { addLog("⚠️ System is OFF"); return; }
 
     isAuto = !isAuto;
 
@@ -177,33 +187,48 @@ function updateSystem() {
     dashboard.innerHTML = "";
 
     apartments.forEach(a => {
-        let html = `<div class="card"><h3>Apt ${a.id} (${a.gasOn ? "Gas ON" : "Gas OFF"})</h3>`;
+        // Calculate apartment risk
+        const validRooms = a.rooms.filter(r => r.temp !== null);
+        let riskPercent = 0;
+        if (validRooms.length > 0) {
+            const totalRisk = validRooms.reduce((sum,r)=>sum+calculateRisk(r.pressure,r.temp),0);
+            const maxRisk = validRooms.length * 100;
+            riskPercent = Math.min(100, Math.round((totalRisk/maxRisk)*100));
+        }
 
+        // Apartment card
+        let html = `<div class="card"><h3>Apt ${a.id} (${a.gasOn?"Gas ON":"Gas OFF"})</h3>`;
+        html += `<div class="risk-bar-container">
+                    <label>Gas Leak Risk:</label>
+                    <div class="risk-bar">
+                        <div class="risk-fill" style="
+                            width:${riskPercent}%;
+                            background-color:${riskPercent>85?'red':riskPercent>70?'orange':riskPercent>50?'yellow':'green'};
+                            transition: width 0.5s ease;
+                        "></div>
+                    </div>
+                    <span>${riskPercent}%</span>
+                 </div>`;
+
+        // Rooms
         a.rooms.forEach(r => {
-            let res;
-            if (!a.gasOn) res = { status: "OFF", className: "off" };
-            else if (isAuto) res = simulateRoom(r);
+            let res = {status:"Normal",className:"normal"};
+            if(!a.gasOn) res = {status:"OFF",className:"off"};
+            else if(isAuto) res = simulateRoom(r);
             else {
-                let status = "Normal", className = "normal";
-                if (r.pressure > 95 || r.temp > 85) { status = "Emergency"; className = "emergency"; }
-                else if (r.pressure > 85 || r.temp > 70) { status = "Critical"; className = "critical"; }
-                else if (r.pressure > 65) { status = "Warning"; className = "warning"; }
-                res = { status, className };
+                if(r.pressure>95||r.temp>85) res={status:"Emergency",className:"emergency"};
+                else if(r.pressure>85||r.temp>70) res={status:"Critical",className:"critical"};
+                else if(r.pressure>65) res={status:"Warning",className:"warning"};
             }
 
-            const tempDisplay = r.temp === null ? "--" : r.temp.toFixed(1) + "°C";
-            const pressureDisplay = r.pressure === null ? "--" : r.pressure.toFixed(1) + "%";
+            const tempDisplay = r.temp===null?"--":r.temp.toFixed(1)+"°C";
+            const pressureDisplay = r.pressure===null?"--":r.pressure.toFixed(1)+"%";
 
-            html += `
-                <div class="room">
-                    Room ${r.room} | Temp ${tempDisplay} | Pressure ${pressureDisplay}
-                    <span class="${res.className}">${res.status}</span>
-                </div>
-            `;
+            html += `<div class="room">Room ${r.room} | Temp ${tempDisplay} | Pressure ${pressureDisplay} <span class="${res.className}">${res.status}</span></div>`;
 
-            if (r.temp !== null) {
+            if(r.temp!==null) {
                 history.push(r.temp);
-                if (history.length > historyMax) history.shift();
+                if(history.length>historyMax) history.shift();
             }
         });
 
@@ -216,78 +241,71 @@ function updateSystem() {
 }
 
 // ================== CHARTS ==================
-let riskChart, tempChart;
+let riskChart,tempChart;
 
 function updateCharts() {
     const risks = apartments.map(a => {
-        const valid = a.rooms.filter(r => r.temp !== null);
-        if (valid.length === 0) return 0;
-        return valid.reduce((sum, r) => sum + calculateRisk(r.pressure, r.temp), 0) / valid.length;
+        const valid = a.rooms.filter(r=>r.temp!==null);
+        return valid.length===0?0:valid.reduce((sum,r)=>sum+calculateRisk(r.pressure,r.temp),0)/valid.length;
     });
 
-    if (!riskChart) {
-        riskChart = new Chart(document.getElementById("riskChart"), {
-            type: "bar",
-            data: { labels: apartments.map(a => "Apt " + a.id), datasets: [{ label: "Risk", data: risks }] }
+    if(!riskChart){
+        riskChart=new Chart(document.getElementById("riskChart"),{
+            type:"bar",
+            data:{labels:apartments.map(a=>"Apt "+a.id),datasets:[{label:"Risk",data:risks}]}
         });
-    } else {
-        riskChart.data.datasets[0].data = risks;
-        riskChart.update();
-    }
+    } else { riskChart.data.datasets[0].data=risks; riskChart.update(); }
 
-    if (!tempChart) {
-        tempChart = new Chart(document.getElementById("tempChart"), {
-            type: "line",
-            data: { labels: history.map((_, i) => i), datasets: [{ label: "Temp Trend", data: history }] }
+    if(!tempChart){
+        tempChart=new Chart(document.getElementById("tempChart"),{
+            type:"line",
+            data:{labels:history.map((_,i)=>i),datasets:[{label:"Temp Trend",data:history,borderColor:"blue",fill:false}]},
+            options:{animation:{duration:0}}
         });
-    } else {
-        tempChart.data.datasets[0].data = history;
-        tempChart.update();
-    }
+    } else { tempChart.data.datasets[0].data=history; tempChart.update(); }
 }
 
 // ================== PIE CHARTS ==================
-function updatePieCharts() {
-    apartments.forEach(a => {
-        const data = a.rooms.map(r => r.temp === null ? 0 : calculateRisk(r.pressure, r.temp));
-        const id = "pie" + a.id;
+function updatePieCharts(){
+    apartments.forEach(a=>{
+        const data = a.rooms.map(r => (r.temp===null||r.pressure===null)?0:calculateRisk(r.pressure,r.temp));
+        const id = "pie"+a.id;
+        const labels = a.rooms.map(r=>"Room "+r.room);
 
-        if (!pies[id]) {
-            pies[id] = new Chart(document.getElementById(id), {
-                type: "pie",
-                data: { labels: ["Room1","Room2","Room3","Room4"], datasets: [{ data }] }
+        if(!pies[id]){
+            pies[id] = new Chart(document.getElementById(id),{
+                type:"pie",
+                data:{labels, datasets:[{data, backgroundColor:["#4ade80","#facc15","#f97316","#ef4444"]}]},
+                options:{responsive:true,animation:{duration:500}}
             });
-        } else {
-            pies[id].data.datasets[0].data = data;
-            pies[id].update();
-        }
+        } else { pies[id].data.datasets[0].data=data; pies[id].update(); }
     });
 }
 
 // ================== MANUAL BUTTONS ==================
-increaseBtn.addEventListener("click", () => {
-    apartments.forEach(a => a.rooms.forEach(r => {
-        if (r.temp !== null) {
-            r.pressure = Math.min(110, r.pressure + 5);
-            r.temp = Math.min(100, r.temp + 3);
-        }
+increaseBtn.addEventListener("click",()=>{
+    apartments.forEach(a=>a.rooms.forEach(r=>{
+        if(r.temp!==null){ r.pressure=Math.min(110,r.pressure+5); r.temp=Math.min(100,r.temp+3); }
     }));
-    addLog("⬆️ Increased values");
-    updateSystem();
+    addLog("⬆️ Increased values"); updateSystem();
 });
 
-decreaseBtn.addEventListener("click", () => {
-    apartments.forEach(a => a.rooms.forEach(r => {
-        if (r.temp !== null) {
-            r.pressure = Math.max(0, r.pressure - 5);
-            r.temp = Math.max(20, r.temp - 3);
-        }
+decreaseBtn.addEventListener("click",()=>{
+    apartments.forEach(a=>a.rooms.forEach(r=>{
+        if(r.temp!==null){ r.pressure=Math.max(0,r.pressure-5); r.temp=Math.max(20,r.temp-3); }
     }));
-    addLog("⬇️ Decreased values");
-    updateSystem();
+    addLog("⬇️ Decreased values"); updateSystem();
+});
+
+// ================== TENANT ISSUE REPORT ==================
+document.getElementById("send").addEventListener("click",()=>{
+    const issue=document.getElementById("issue").value;
+    const email=document.getElementById("adminEmail").value;
+    if(!issue||!email){ alert("Please fill in both the issue and admin email."); return; }
+    window.location.href=`mailto:${email}?subject=${encodeURIComponent("Tenant Issue Report")}&body=${encodeURIComponent("Issue reported:\n\n"+issue)}`;
 });
 
 // ================== RUN SYSTEM ==================
-updateSystem(); // initial render
-setInterval(updateSystem, 3000);
+updateSystem();
+setInterval(updateSystem,3000);
 getWeather();
